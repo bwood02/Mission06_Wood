@@ -1,0 +1,57 @@
+﻿@{
+    ViewData["Title"] = "Add a Movie";
+}
+@model Movie // makes the movie object available to the view so we can use asp-* tag helpers
+
+<h1>Add a Movie to the Collection</h1>
+
+<form method="post">
+    <label asp-for="Category">Category:</label>
+    <input asp-for="Category"/>
+    <span asp-validation-for="Category"></span>
+    <br />
+
+    <label asp-for="Title">Title:</label>
+    <input asp-for="Title" />
+    <span asp-validation-for="Title"></span>
+    <br />
+
+    <label asp-for="Year">Year:</label>
+    <input asp-for="Year" />
+    <span asp-validation-for="Year"></span>
+    <br />
+
+    <label asp-for="Director">Director:</label>
+    <input asp-for="Director" />
+    <span asp-validation-for="Director"></span>
+    <br />
+
+    <label asp-for="Rating">Rating:</label>
+    <select asp-for="Rating">       @* creates a dropdown list for the Rating property *@
+        <option value=""></option>  @* empty option for default selection, won't fulfill the 'required' attribute *@
+        <option value="G">G</option>
+        <option value="PG">PG</option>
+        <option value="PG-13">PG-13</option>
+        <option value="R">R</option>
+    </select>
+    <span asp-validation-for="Rating"></span>
+    <br />
+
+    <label asp-for="Edited">Edited:</label>
+    <input type="radio" asp-for="Edited" value="true" id="EditedYes">
+    <label for="EditedYes">Yes</label>  
+    <input type="radio" asp-for="Edited" value="false" id="EditedNo" checked>
+    <label for="EditedNo">No</label>  
+    <br />
+
+    <label asp-for="LentTo">Lent To:</label>
+    <input asp-for="LentTo" />
+    <br />
+
+    <label asp-for="Notes">Notes:</label>
+    <input asp-for="Notes" maxlength="25" />
+    <span asp-validation-for="Notes"></span>
+    <br />
+
+    <button type="submit">Add Movie</button>
+</form>
