@@ -1,57 +1,110 @@
-﻿@{
-    ViewData["Title"] = "Add a Movie";
+﻿@model Movie
+
+@{
+    // Model?.MovieId safely accesses MovieId only if Model is not null
+    // if MovieId > 0 (existing movie), shows "Edit Movie"; if null (new movie), shows "Add a Movie"
+        // The ? : is the ternary operator: condition ? valueIfTrue : valueIfFalse
+    ViewData["Title"] = Model?.MovieId > 0 ? "Edit Movie" : "Add a Movie";
 }
-@model Movie // makes the movie object available to the view so we can use asp-* tag helpers
 
-<h1>Add a Movie to the Collection</h1>
+<div class="container mt-4">
+    <h1>@ViewData["Title"]</h1>
 
-<form method="post">
-    <label asp-for="Category">Category:</label>
-    <input asp-for="Category"/>
-    <span asp-validation-for="Category"></span>
-    <br />
+    @* posts to different actions based on whether we're adding or editing *@
+    <form method="post" asp-action="@(Model?.MovieId > 0 ? "Edit" : "MovieForm")">
+        @* hide the MovieId when editing (but store to know which record to update) *@
+        <input type="hidden" asp-for="MovieId" />
 
-    <label asp-for="Title">Title:</label>
-    <input asp-for="Title" />
-    <span asp-validation-for="Title"></span>
-    <br />
+        <div class="mb-3">
+            <label asp-for="CategoryId" class="form-label">Category:</label>
+            <select asp-for="CategoryId" class="form-select">
+                <option value="">-- Select Category --</option>
+                @* ViewBag is an object passed from the controller to the view for extra data (like dropdown lists) *@
+                @foreach (var category in ViewBag.Categories)
+                {
+                    <option value="@category.CategoryId">@category.CategoryName</option>
+                }
+            </select>
+            @* asp-validation-for displays error messages if validation fails for this property *@
+            <span asp-validation-for="CategoryId" class="text-danger"></span>
+        </div>
 
-    <label asp-for="Year">Year:</label>
-    <input asp-for="Year" />
-    <span asp-validation-for="Year"></span>
-    <br />
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Title:</label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
 
-    <label asp-for="Director">Director:</label>
-    <input asp-for="Director" />
-    <span asp-validation-for="Director"></span>
-    <br />
+        <div class="mb-3">
+            <label asp-for="Year" class="form-label">Year:</label>
+            <input asp-for="Year" type="number" class="form-control" min="1888" placeholder="e.g., 2024" />
+            <span asp-validation-for="Year" class="text-danger"></span>
+        </div>
 
-    <label asp-for="Rating">Rating:</label>
-    <select asp-for="Rating">       @* creates a dropdown list for the Rating property *@
-        <option value=""></option>  @* empty option for default selection, won't fulfill the 'required' attribute *@
-        <option value="G">G</option>
-        <option value="PG">PG</option>
-        <option value="PG-13">PG-13</option>
-        <option value="R">R</option>
-    </select>
-    <span asp-validation-for="Rating"></span>
-    <br />
+        <div class="mb-3">
+            <label asp-for="Director" class="form-label">Director:</label>
+            <input asp-for="Director" class="form-control" />
+            <span asp-validation-for="Director" class="text-danger"></span>
+        </div>
 
-    <label asp-for="Edited">Edited:</label>
-    <input type="radio" asp-for="Edited" value="true" id="EditedYes">
-    <label for="EditedYes">Yes</label>  
-    <input type="radio" asp-for="Edited" value="false" id="EditedNo" checked>
-    <label for="EditedNo">No</label>  
-    <br />
+        <div class="mb-3">
+            <label asp-for="Rating" class="form-label">Rating:</label>
+            <select asp-for="Rating" class="form-select">
+                <option value="">-- Select Rating --</option>
+                <option value="G">G</option>
+                <option value="PG">PG</option>
+                <option value="PG-13">PG-13</option>
+                <option value="R">R</option>
+            </select>
+            <span asp-validation-for="Rating" class="text-danger"></span>
+        </div>
 
-    <label asp-for="LentTo">Lent To:</label>
-    <input asp-for="LentTo" />
-    <br />
+        <div class="mb-3">
+            <label class="form-label">Edited:</label>
+            @* radio buttons for boolean values - only one can be selected *@
+            <div class="form-check">
+                <input type="radio" asp-for="Edited" value="true" id="EditedYes" class="form-check-input">
+                <label for="EditedYes" class="form-check-label">Yes</label>
+            </div>
+            <div class="form-check">
+                <input type="radio" asp-for="Edited" value="false" id="EditedNo" class="form-check-input">
+                <label for="EditedNo" class="form-check-label">No</label>
+            </div>
+        </div>
 
-    <label asp-for="Notes">Notes:</label>
-    <input asp-for="Notes" maxlength="25" />
-    <span asp-validation-for="Notes"></span>
-    <br />
+        <div class="mb-3">
+            <label class="form-label">Copied to Plex:</label>
+            <div class="form-check">
+                <input type="radio" asp-for="CopiedToPlex" value="true" id="PlexYes" class="form-check-input">
+                <label for="PlexYes" class="form-check-label">Yes</label>
+            </div>
+            <div class="form-check">
+                <input type="radio" asp-for="CopiedToPlex" value="false" id="PlexNo" class="form-check-input">
+                <label for="PlexNo" class="form-check-label">No</label>
+            </div>
+        </div>
 
-    <button type="submit">Add Movie</button>
-</form>
+        <div class="mb-3">
+            <label asp-for="LentTo" class="form-label">Lent To:</label>
+            <input asp-for="LentTo" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label">Notes:</label>
+            @* maxlength restricts input to 25 characters (matches [StringLength(25)] in model) *@
+            <input asp-for="Notes" maxlength="25" class="form-control" />
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            @* if MovieId > 0, button says "Update Movie", otherwise "Add Movie" *@
+            <button type="submit" class="btn btn-primary">@(Model?.MovieId > 0 ? "Update Movie" : "Add Movie")</button>
+            <a asp-action="MovieList" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@* provide instant feedback to users before submitting the form *@
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

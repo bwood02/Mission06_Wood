@@ -1,30 +1,39 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Mission06_Wood.Models
 {
     public class Movie
     {
         [Key]
-        public int MovieID { get; private set; }
+        public int MovieId { get; set; }
 
-        [Required(ErrorMessage = "Category is required")] // appears if the user tries to submit without filling in the category 
-        public string Category { get; set; }
+        // FK links this movie to a category in the Categories table (via the CategoryId)
+        [Required(ErrorMessage = "Category is required")]
+        [ForeignKey("Category")]
+        public int? CategoryId { get; set; }
+
+        // allows us to access the related Category object (EF Core auto-loads these details when needed)
+        public Category? Category { get; set; }
 
         [Required(ErrorMessage = "Title is required")]
         public string Title { get; set; }
 
         [Required(ErrorMessage = "Year is required")]
-        public string Year { get; set; }
+        [Range(1888, 2999, ErrorMessage = "Year must be 1888 or later")]
+        public int? Year { get; set; }
 
-        [Required(ErrorMessage = "Director is required")]
-        public string Director { get; set; }
+        public string? Director { get; set; }
 
-        [Required(ErrorMessage = "Rating is required")]
-        public string Rating { get; set; } 
+        public string? Rating { get; set; }
 
-        public bool Edited { get; set; } = false; // the 'false' sets the default value to false
+        [Required]
+        public bool Edited { get; set; } = false;
 
-        public string? LentTo { get; set; } // the '?' allows the string to be null
+        public string? LentTo { get; set; }
+
+        [Required]
+        public bool CopiedToPlex { get; set; } = false;
 
         [StringLength(25, ErrorMessage = "Notes cannot exceed 25 characters")]
         public string? Notes { get; set; }

@@ -10,5 +10,7 @@ namespace Mission06_Wood.Models
         }
         // create a DbSet of type Movie, named Movies (the DB table name)
         public DbSet<Movie> Movies { get; set; }
+        // create a DbSet of type Category, named Categories (the DB table name)
+        public DbSet<Category> Categories { get; set; }
     }
 }
